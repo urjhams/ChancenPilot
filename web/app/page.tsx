@@ -12,19 +12,26 @@ import type { ChatRequest } from "@/lib/types";
 export default function Page() {
   const [state, dispatch] = useReducer(chatReducer, initialState);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const streamRef = useRef<AbortController | null>(null);
   const busy = state.turns.some((turn) => turn.status === "streaming");
 
   async function run(request: ChatRequest) {
+    streamRef.current?.abort();
+    const { signal } = (streamRef.current = new AbortController());
     try {
-      for await (const event of streamChat(request)) dispatch({ type: "event", event });
+      for await (const event of streamChat(request, signal)) {
+        if (signal.aborted) return;
+        dispatch({ type: "event", event });
+      }
     } catch (error) {
+      if (signal.aborted) return;
       console.warn("Chat stream failed", error);
       dispatch({ type: "fail" });
     }
   }
 
   function start(request: ChatRequest) {
-    if (busy) return;
+    if (busy && request.kind === "pick") return;
     dispatch({ type: "start", request });
     void run(request);
   }
@@ -48,11 +55,7 @@ export default function Page() {
           onTypeName={() => inputRef.current?.focus()}
         />
         <div className="border-t border-line bg-surface">
-          <Composer
-            inputRef={inputRef}
-            busy={busy}
-            onSend={(message) => start({ kind: "message", message })}
-          />
+          <Composer inputRef={inputRef} onSend={(message) => start({ kind: "message", message })} />
           <Disclaimer />
         </div>
       </main>

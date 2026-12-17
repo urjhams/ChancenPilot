@@ -40,7 +40,9 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
           citations: [],
           status: "streaming",
         };
-        return { turns: [...state.turns, turn], activeId: turn.id, request };
+        // A new message stops the answer that is still streaming. What it already showed stays.
+        const earlier = state.turns.map((old): Turn => (old.status === "streaming" ? { ...old, status: "done" } : old));
+        return { turns: [...earlier, turn], activeId: turn.id, request };
       }
       const owner = state.turns.find((turn) => turn.blocks.some((block) => block.id === request.pickerId));
       return owner ? restart({ ...state, activeId: owner.id, request }) : state;

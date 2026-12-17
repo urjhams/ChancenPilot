@@ -3,13 +3,12 @@ import { SendIcon } from "./icons";
 
 type Props = {
   inputRef: RefObject<HTMLTextAreaElement | null>;
-  busy: boolean;
   onSend: (message: string) => void;
 };
 
-export function Composer({ inputRef, busy, onSend }: Props) {
+export function Composer({ inputRef, onSend }: Props) {
   const [text, setText] = useState("");
-  const canSend = !busy && text.trim() !== "";
+  const canSend = text.trim() !== "";
 
   function submit(event: FormEvent) {
     event.preventDefault();

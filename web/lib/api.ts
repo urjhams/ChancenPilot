@@ -1,8 +1,13 @@
 import { readSse } from "./sse";
 import type { ChatRequest, StreamEvent } from "./types";
 
-// HACK: phase 1 always talks to the local mock. Phase 2 reads NEXT_PUBLIC_API_URL.
-const BASE_URL = "/api/mock";
+const MOCK_URL = "/api/mock";
+
+/** The real backend if NEXT_PUBLIC_API_URL is set, else the mock. `?mock=1` always forces the mock. */
+function getBaseUrl(): string {
+  if (new URLSearchParams(window.location.search).get("mock") === "1") return MOCK_URL;
+  return process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || MOCK_URL;
+}
 
 let sessionId: string | undefined;
 
@@ -15,15 +20,16 @@ function getSessionId(): string {
 }
 
 /** Sends one request and yields its events. Throws if the stream ends before `done`. */
-export async function* streamChat(request: ChatRequest): AsyncGenerator<StreamEvent> {
+export async function* streamChat(request: ChatRequest, signal: AbortSignal): AsyncGenerator<StreamEvent> {
   const session_id = getSessionId();
   const [path, body] =
     request.kind === "message"
       ? ["/chat", { session_id, message: request.message }]
       : ["/chat/action", { session_id, action: "pick_institution", payload: { id: request.institutionId } }];
 
-  const response = await fetch(BASE_URL + path, {
+  const response = await fetch(getBaseUrl() + path, {
     method: "POST",
+    signal,
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
     body: JSON.stringify(body),
   });
