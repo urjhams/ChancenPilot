@@ -15,13 +15,20 @@ const STATUS = {
 };
 
 function describe({ key, values }: Check): { label: string; text: string } {
+  const { name, status, rating, german_degree_type: german } = values ?? {};
   switch (key) {
     case "institution":
-      return { label: "University", text: `${values.name} is rated ${values.status} in anabin.` };
+      return {
+        label: "University",
+        text: status ? `${name ?? "Your university"} is rated ${status} in anabin.` : (name ?? ""),
+      };
     case "degree":
-      return { label: "Degree", text: `${values.name} ${values.rating} a German ${values.german_degree_type}.` };
+      return {
+        label: "Degree",
+        text: rating && german ? `${name ?? "Your degree"} ${rating} a German ${german}.` : (name ?? ""),
+      };
     default:
-      return { label: key, text: Object.values(values).join(" · ") };
+      return { label: key, text: Object.values(values ?? {}).filter(Boolean).join(" · ") };
   }
 }
 

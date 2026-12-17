@@ -15,6 +15,8 @@ export function Composer({ inputRef, onSend }: Props) {
     if (!canSend) return;
     onSend(text.trim());
     setText("");
+    // Closes the on-screen keyboard, which would cover the answer.
+    if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {

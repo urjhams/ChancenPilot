@@ -50,7 +50,7 @@ export default function Page() {
           state={state}
           busy={busy}
           onSend={(message) => start({ kind: "message", message })}
-          onPick={(pickerId, institutionId) => start({ kind: "pick", pickerId, institutionId })}
+          onPick={(turnId, pickerId, institutionId) => start({ kind: "pick", turnId, pickerId, institutionId })}
           onRetry={retry}
           onTypeName={() => inputRef.current?.focus()}
         />

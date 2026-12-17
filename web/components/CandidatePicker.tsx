@@ -41,7 +41,8 @@ export function CandidatePicker({ data, busy, onPick, onTypeName }: Props) {
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
       <h3 className="font-semibold">
-        {COUNTS[candidates.length] ?? `${candidates.length} universities match`} {query}. Which one?
+        {COUNTS[candidates.length] ?? `${candidates.length} universities match`} {query}.{" "}
+        {candidates.length === 1 ? "Is this it?" : "Which one?"}
       </h3>
       <ul className="flex flex-col gap-2">
         {candidates.map(({ id, name, name_local, city, status }) => (
@@ -51,7 +52,7 @@ export function CandidatePicker({ data, busy, onPick, onTypeName }: Props) {
               disabled={busy}
               onClick={() => {
                 setReopened(false);
-                if (id !== selected_id) onPick(id);
+                onPick(id);
               }}
               className="flex min-h-11 w-full items-center gap-3 rounded-option border border-line px-3 py-2.5 text-left hover:border-accent hover:bg-accent-tint disabled:pointer-events-none"
             >

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Block, ChatState, Turn } from "@/lib/chat-reducer";
+import type { ChatRequest } from "@/lib/types";
 import { CandidatePicker } from "./CandidatePicker";
 import { Checklist } from "./Checklist";
 import { CitationChips } from "./CitationChips";
@@ -12,32 +13,48 @@ type Props = {
   state: ChatState;
   busy: boolean;
   onSend: (message: string) => void;
-  onPick: (pickerId: string, institutionId: string) => void;
+  onPick: (turnId: number, pickerId: string, institutionId: string) => void;
   onRetry: () => void;
   onTypeName: () => void;
 };
 
 export function MessageList({ state, ...actions }: Props) {
   const listRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef<{ request: ChatRequest | null; active: boolean }>({ request: null, active: true });
 
-  // Follow the answer, but stop once its start reaches the top, so a long answer is read from its beginning.
+  // Follow the answer until its start reaches the top or the user scrolls, so a long answer is read from its beginning.
   useEffect(() => {
     const list = listRef.current;
     const { request, activeId } = state;
     if (!list || !request) return;
-    const anchorId = request.kind === "pick" ? `block-${request.pickerId}` : `turn-${activeId}`;
+    if (followRef.current.request !== request) followRef.current = { request, active: true };
+    if (!followRef.current.active) return;
+    const anchorId = request.kind === "pick" ? `turn-${activeId}-${request.pickerId}` : `turn-${activeId}`;
     const anchor = document.getElementById(anchorId);
     if (!anchor) return;
     const anchorTop = anchor.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    const end = list.scrollHeight - list.clientHeight;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     list.scrollTo({
-      top: Math.min(anchorTop - 8, list.scrollHeight - list.clientHeight),
+      top: Math.min(anchorTop - 8, end),
       behavior: reduced ? "auto" : "smooth",
     });
+    if (anchorTop - 8 <= end) followRef.current.active = false;
   }, [state]);
 
+  function stopFollowing() {
+    followRef.current.active = false;
+  }
+
   return (
-    <div ref={listRef} role="log" aria-label="Conversation" className="relative min-h-0 flex-1 overflow-y-auto">
+    <div
+      ref={listRef}
+      role="log"
+      aria-label="Conversation"
+      onWheel={stopFollowing}
+      onTouchMove={stopFollowing}
+      className="relative min-h-0 flex-1 overflow-y-auto"
+    >
       {state.turns.length === 0 ? (
         <Welcome onSend={actions.onSend} />
       ) : (
@@ -71,7 +88,7 @@ function TurnView({ turn, isActive, busy, onPick, onRetry, onTypeName }: TurnPro
           <CandidatePicker
             data={block.props}
             busy={busy}
-            onPick={(institutionId) => onPick(block.id, institutionId)}
+            onPick={(institutionId) => onPick(turn.id, block.id, institutionId)}
             onTypeName={onTypeName}
           />
         );
@@ -88,7 +105,7 @@ function TurnView({ turn, isActive, busy, onPick, onRetry, onTypeName }: TurnPro
         {turn.user}
       </p>
       {turn.blocks.map((block) => (
-        <div key={block.id} id={`block-${block.id}`}>
+        <div key={block.id} id={`turn-${turn.id}-${block.id}`}>
           {renderBlock(block)}
         </div>
       ))}

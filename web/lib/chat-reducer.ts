@@ -44,8 +44,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         const earlier = state.turns.map((old): Turn => (old.status === "streaming" ? { ...old, status: "done" } : old));
         return { turns: [...earlier, turn], activeId: turn.id, request };
       }
-      const owner = state.turns.find((turn) => turn.blocks.some((block) => block.id === request.pickerId));
-      return owner ? restart({ ...state, activeId: owner.id, request }) : state;
+      return restart({ ...state, activeId: request.turnId, request });
     }
     case "retry":
       return restart(state);
@@ -56,18 +55,27 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   }
 }
 
-/** Clears what the current request produced. A pick keeps everything up to its picker. */
+/** Clears what the current request produced. A pick keeps everything up to its picker and collapses it. */
 function restart(state: ChatState): ChatState {
   const { request } = state;
   if (!request) return state;
   return updateActive(state, (turn) => {
-    const keep =
-      request.kind === "pick" ? turn.blocks.findIndex((block) => block.id === request.pickerId) + 1 : 0;
-    return { ...turn, blocks: turn.blocks.slice(0, keep), steps: {}, citations: [], status: "streaming" };
+    const cleared: Turn = { ...turn, blocks: [], steps: {}, citations: [], status: "streaming" };
+    if (request.kind === "message") return cleared;
+    const index = turn.blocks.findIndex((block) => block.id === request.pickerId);
+    const picker = turn.blocks[index];
+    if (picker?.component !== "CandidatePicker") return cleared;
+    const picked: Block = { ...picker, props: { ...picker.props, selected_id: request.institutionId } };
+    return { ...cleared, blocks: [...turn.blocks.slice(0, index), picked] };
   });
 }
 
-function applyEvent(state: ChatState, { event, data }: StreamEvent): ChatState {
+function applyEvent(state: ChatState, streamEvent: StreamEvent): ChatState {
+  if (!isWellFormed(streamEvent)) {
+    console.warn("Ignored malformed event", streamEvent);
+    return state;
+  }
+  const { event, data } = streamEvent;
   switch (event) {
     case "text_delta":
       return updateActive(state, (turn) => {
@@ -81,21 +89,14 @@ function applyEvent(state: ChatState, { event, data }: StreamEvent): ChatState {
       });
     case "tool_status":
       return updateActive(state, (turn) => ({ ...turn, steps: { ...turn.steps, [data.step]: data.state } }));
-    case "ui": {
-      if (!isKnownUi(data)) {
-        console.warn("Ignored unknown or malformed component", data);
-        return state;
-      }
-      const exists = state.turns.some((turn) => turn.blocks.some((block) => block.id === data.id));
-      if (!exists) return updateActive(state, (turn) => ({ ...turn, blocks: [...turn.blocks, data] }));
-      return {
-        ...state,
-        turns: state.turns.map((turn) => ({
-          ...turn,
-          blocks: turn.blocks.map((block) => (block.id === data.id ? data : block)),
-        })),
-      };
-    }
+    case "ui":
+      // Ids are matched inside the active turn only, so a backend may reuse "verdict-1" in a later answer.
+      return updateActive(state, (turn) => ({
+        ...turn,
+        blocks: turn.blocks.some((block) => block.id === data.id)
+          ? turn.blocks.map((block) => (block.id === data.id ? replaceUi(block, data) : block))
+          : [...turn.blocks, data],
+      }));
     case "citations":
       return updateActive(state, (turn) => ({ ...turn, citations: data.items }));
     case "done":
@@ -106,7 +107,30 @@ function applyEvent(state: ChatState, { event, data }: StreamEvent): ChatState {
   }
 }
 
-/** Checks the fields the cards loop over, so a bad payload cannot crash the page. */
+/** A picker that is sent again without `selected_id` stays collapsed. */
+function replaceUi(old: Block, next: UiBlock): Block {
+  if (old.component !== "CandidatePicker" || next.component !== "CandidatePicker") return next;
+  return { ...next, props: { ...next.props, selected_id: next.props.selected_id ?? old.props.selected_id } };
+}
+
+/** Checks the fields the UI depends on, so a bad event is skipped instead of crashing the page. */
+function isWellFormed({ event, data }: StreamEvent): boolean {
+  if (event === "done") return true;
+  if (typeof data !== "object" || data === null) return false;
+  switch (event) {
+    case "text_delta":
+      return typeof data.text === "string";
+    case "tool_status":
+      return data.state === "running" || data.state === "done";
+    case "ui":
+      return isKnownUi(data);
+    case "citations":
+      return Array.isArray(data.items);
+    default:
+      return true; // unknown events are reported by applyEvent
+  }
+}
+
 function isKnownUi({ component, props }: UiBlock): boolean {
   switch (component) {
     case "CandidatePicker":

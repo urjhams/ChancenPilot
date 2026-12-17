@@ -31,7 +31,8 @@ The backend must:
 
 - serve `POST /chat` and `POST /chat/action` as `text/event-stream` and end each stream with `done`
 - allow the web origin through CORS, including the `Content-Type` header
-- after a pick, send the `CandidatePicker` again with the same `id` and `selected_id` set, which collapses it
+- accept the picked university as `{"id": "..."}` in the `pick_institution` payload
+- send `values` with each verdict check: `name` and `status` for `institution`; `name`, `rating` and `german_degree_type` for `degree`
 
 The exact event and card types are in `lib/types.ts`.
 

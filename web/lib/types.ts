@@ -23,14 +23,15 @@ export type CandidatePickerProps = {
   query: string;
   institution_candidates: Candidate[];
   fetched_at: string;
-  /** Set by the backend after a pick. The picker then renders collapsed. */
+  /** The picked university. The reducer sets it when a pick starts, which collapses the picker. */
   selected_id?: string | null;
 };
 
 export type Check = {
   key: string;
   status: "pass" | "unclear" | "fail";
-  values: Record<string, string>;
+  /** institution: name, status. degree: name, rating, german_degree_type. Missing ones are left out of the text. */
+  values?: Record<string, string | null>;
   citation_ids?: string[];
 };
 
@@ -65,4 +66,4 @@ export type StreamEvent =
 
 export type ChatRequest =
   | { kind: "message"; message: string }
-  | { kind: "pick"; pickerId: string; institutionId: string };
+  | { kind: "pick"; turnId: number; pickerId: string; institutionId: string };
