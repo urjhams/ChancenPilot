@@ -38,6 +38,9 @@ def find_institutions(iso3: str, query: str) -> dict:
 
 
 def _match(iso3: str, query: str) -> tuple[str, list[dict]]:
+    query = " ".join(query.split()[:20])
+    if not query:
+        return "not_found", []
     full_names = SHORT_NAMES.get((iso3, query))
     if full_names:
         # Entries look like "华中科技大学 / Huazhong Keji Daxue". Branch campuses have a longer Chinese part.
@@ -46,8 +49,10 @@ def _match(iso3: str, query: str) -> tuple[str, list[dict]]:
         return "choose", [_institution(doc) for doc in docs]
 
     names = ["name", "name_de", "abbreviation", "other_names"]
+    # Atlas Search allows 1024 clauses per query. Fuzzy matching uses up to words x fields x expansions of them.
+    expansions = max(1, min(50, 600 // (len(query.split()) * 5)))
     docs = _search("institutions", "inst_search", iso3, 20, [
-        {"text": {"query": query, "path": [*names, "city"], "fuzzy": {"maxEdits": 2, "prefixLength": 1}}},
+        {"text": {"query": query, "path": [*names, "city"], "fuzzy": {"maxEdits": 2, "prefixLength": 1, "maxExpansions": expansions}}},
         {"phrase": {"query": query, "path": names, "score": {"boost": {"value": 3}}}},
         {"text": {"query": query, "path": [{"value": "name", "multi": "cjk"}, {"value": "other_names", "multi": "cjk"}]}},
     ])
