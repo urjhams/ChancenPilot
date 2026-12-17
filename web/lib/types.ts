@@ -8,6 +8,9 @@ export type Citation = {
   kind: "anabin" | "law" | "guidance";
   label: string;
   url: string;
+  /** Heading and original German text of a law source. Sources without a quote show as a plain link. */
+  title?: string;
+  quote?: string;
 };
 
 export type Candidate = {

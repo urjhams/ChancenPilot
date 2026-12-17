@@ -3,8 +3,8 @@ import type { Block, ChatState, Turn } from "@/lib/chat-reducer";
 import type { ChatRequest } from "@/lib/types";
 import { CandidatePicker } from "./CandidatePicker";
 import { Checklist } from "./Checklist";
-import { CitationChips } from "./CitationChips";
 import { PointsCard } from "./PointsCard";
+import { Sources } from "./Sources";
 import { ToolProgress } from "./ToolProgress";
 import { VerdictCard } from "./VerdictCard";
 import { Welcome } from "./Welcome";
@@ -113,7 +113,7 @@ function TurnView({ turn, isActive, busy, onPick, onRetry, onTypeName }: TurnPro
       {streaming && (Object.keys(turn.steps).length > 0 || turn.blocks.at(-1)?.component !== "Text") && (
         <ToolProgress steps={turn.steps} />
       )}
-      <CitationChips items={turn.citations} />
+      <Sources items={turn.citations} />
       {turn.status === "error" && (
         <div role="alert" className="flex flex-col items-start gap-2">
           <p className="text-row text-ink-2">Something went wrong. Try again.</p>

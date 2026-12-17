@@ -32,6 +32,7 @@ export const AlertIcon = icon(
     <path d="M12 7.5v5M12 16.5h.01" />
   </>,
 );
+export const ChevronIcon = icon(<path d="m6 9 6 6 6-6" />);
 export const CrossIcon = icon(<path d="m7 7 10 10M17 7 7 17" />);
 export const WaitingIcon = icon(<circle cx="12" cy="12" r="8" strokeDasharray="2 4" />);
 export const SpinnerIcon = icon(<path d="M12 4a8 8 0 1 1-8 8" />);

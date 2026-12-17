@@ -1,11 +1,13 @@
 import type { Citation } from "@/lib/types";
 import { GuidanceIcon, LawIcon, SchoolIcon } from "./icons";
 
-const ICONS = { anabin: SchoolIcon, law: LawIcon, guidance: GuidanceIcon };
+export const ICONS = { anabin: SchoolIcon, law: LawIcon, guidance: GuidanceIcon };
+
+/** A citation url must never run as a script. */
+export const hasWebLink = ({ url }: Citation) => /^https?:\/\//i.test(url);
 
 export function CitationChips({ items }: { items: Citation[] }) {
-  // Only web links: a citation url must never run as a script.
-  const safe = items.filter(({ url }) => /^https?:\/\//i.test(url));
+  const safe = items.filter(hasWebLink);
   if (safe.length === 0) return null;
 
   return (
