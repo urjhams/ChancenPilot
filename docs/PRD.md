@@ -38,7 +38,7 @@ The MVP is one web chat page backed by one agent and three tools. Anything that 
 
 - A web chat UI with streaming answers and citation chips that link to an anabin record or a law paragraph.
 - Profile extraction from free text, plus a short structured follow-up for any missing fields.
-- An anabin lookup with fuzzy matching on institution name across scripts and spellings, for all 176 countries in the existing dump.
+- An anabin lookup with fuzzy matching on institution name across scripts and spellings, for all 176 countries in the snapshot.
 - Legal Q&A over §20a AufenthG, the related BeschV and AufenthG sections, and the official Make it in Germany and Federal Foreign Office guidance.
 - A deterministic points calculator and an eligibility verdict: Route A (recognized skilled worker), Route B (points) or not eligible.
 - A next-steps checklist.
@@ -48,7 +48,7 @@ The MVP is one web chat page backed by one agent and three tools. Anything that 
 - Legal advice or a guaranteed outcome. Every verdict carries a disclaimer.
 - Visa application filing, appointment booking or document upload.
 - User accounts or long-term storage of personal data (session-only).
-- anabin occupations, school certificates and recognition offices (in the dump, not loaded).
+- anabin occupations, school certificates and recognition offices (in the snapshot, not loaded).
 - Other visa types such as the EU Blue Card or §18a/§18b. They are mentioned in answers only as alternatives.
 
 ## Requirements
@@ -346,7 +346,7 @@ The team has four people and four workstreams, connected by the three tool contr
 
 | Workstream | Owner | Delivers | Depends on | Done when |
 | --- | --- | --- | --- | --- |
-| anabin data (MongoDB) | Engineer A | Atlas loader from the 2026-10-09 dump, `anabin.*` collections, Atlas Search index, `anabin_lookup` as a Python module with tests | The contract from Agent | 10 test institutions resolve, including 2 misspelled and 1 Chinese name; tests cover the 6 data quirks |
+| anabin data (MongoDB) | Engineer A | Atlas loader from the 2026-10-09 snapshot, `anabin.*` collections, Atlas Search index, `anabin_lookup` as a Python module with tests | The contract from Agent | 10 test institutions resolve, including 2 misspelled and 1 Chinese name; tests cover the 6 data quirks |
 | Legal vector store | Engineer B | Crawled and chunked corpus, Voyage embeddings, Vector Search index, `legal_search` module, re-check of the points table and funds amount, with `legal_ref` | The contract from Agent | 15 golden questions return the right paragraph in the top 3 |
 | Agent and chat UI | Engineer C | FastAPI agent, system prompt, `points_calculator`, profile extraction, Next.js UI, deployment | Modules from A and B (stubs until then) | 20 golden profiles give the expected verdict end to end |
 | Pitch deck and demo | Product | Problem framing, user persona, golden profiles and questions, demo script, 5 to 7 slides, demo application | Screenshots from C; numbers from A and B | Two dry runs within the time limit |
@@ -359,7 +359,7 @@ The team has four people and four workstreams, connected by the three tool contr
 
 ## Timeline
 
-The slow work (scraping anabin, crawling and embedding the law) happens before the event, so the build block is only for integration and polish. The event page gives no date or duration. The plan assumes an 8-hour build block starting at 10:00 and should be rescaled once the schedule is known.
+The slow work (preparing the anabin snapshot, crawling and embedding the law) happens before the event, so the build block is only for integration and polish. The event page gives no date or duration. The plan assumes an 8-hour build block starting at 10:00 and should be rescaled once the schedule is known.
 
 ```mermaid
 gantt
@@ -369,7 +369,7 @@ gantt
 
     section Before the event
     Freeze tool contracts + golden set      :pre1, 00:00, 1h
-    anabin dump (done 2026-10-09)           :done, pre2, 01:00, 1h
+    anabin snapshot (done 2026-10-09)       :done, pre2, 01:00, 1h
     anabin Atlas loader + indexes           :pre3, 02:00, 2h
     Legal crawl + chunk + embed             :pre4, 01:00, 3h
 
