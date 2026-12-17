@@ -24,10 +24,15 @@ export function ToolProgress({ steps }: { steps: Partial<Record<Step, StepState>
       ? []
       : CHECK_STEPS.map((step, index) => ({ step, state: steps[step] ?? (index < latest ? "done" : "waiting") }));
   if (steps.legal_search) rows.push({ step: "legal_search", state: steps.legal_search });
-  if (rows.length === 0) return null;
 
   return (
     <ul className="flex flex-col gap-2 rounded-card rounded-bl-tail border border-line bg-surface px-4 py-3 text-row">
+      {rows.length === 0 && (
+        <li className="flex items-center gap-2 font-medium">
+          <SpinnerIcon className={`size-4 ${STATES.running.icon}`} />
+          Reading your message
+        </li>
+      )}
       {rows.map(({ step, state }) => {
         const { Icon, icon, text, label } = STATES[state];
         return (

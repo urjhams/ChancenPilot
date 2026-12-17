@@ -25,7 +25,11 @@ function describe({ key, values }: Check): { label: string; text: string } {
     case "degree":
       return {
         label: "Degree",
-        text: rating && german ? `${name ?? "Your degree"} ${rating} a German ${german}.` : (name ?? ""),
+        text:
+          rating && german
+            ? // anabin writes "Bachelor 3j" for a 3-year bachelor
+              `${name ?? "Your degree"} is rated "${rating}" to a German ${german.replace(/ (\d)j$/, " ($1 years)")}.`
+            : (name ?? ""),
       };
     default:
       return { label: key, text: Object.values(values ?? {}).filter(Boolean).join(" · ") };
@@ -49,11 +53,11 @@ export function VerdictCard({ data, citations }: { data: VerdictCardProps; citat
       <h3 className="text-card font-bold text-balance">{title}</h3>
 
       <ul className="flex flex-col gap-2">
-        {data.checks.map((check) => {
+        {data.checks.map((check, index) => {
           const { Icon, color, label: status } = STATUS[check.status] ?? STATUS.unclear;
           const { label, text } = describe(check);
           return (
-            <li key={check.key} className="flex gap-3">
+            <li key={index} className="flex gap-3">
               <Icon className={`size-5 ${color}`} />
               <div className="min-w-0">
                 <p className="text-row">

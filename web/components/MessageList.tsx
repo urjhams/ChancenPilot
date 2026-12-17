@@ -110,7 +110,9 @@ function TurnView({ turn, isActive, busy, onPick, onRetry, onTypeName }: TurnPro
         </div>
       ))}
       {hasRouteA && (hasPoints || !streaming) && <Checklist />}
-      {streaming && <ToolProgress steps={turn.steps} />}
+      {streaming && (Object.keys(turn.steps).length > 0 || turn.blocks.at(-1)?.component !== "Text") && (
+        <ToolProgress steps={turn.steps} />
+      )}
       <CitationChips items={turn.citations} />
       {turn.status === "error" && (
         <div role="alert" className="flex flex-col items-start gap-2">
