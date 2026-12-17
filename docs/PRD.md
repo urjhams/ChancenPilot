@@ -261,7 +261,7 @@ The raw records already use Mongo-style 24-hex ObjectIds, so `_id` is kept as an
 }
 ```
 
-Retrieval is hybrid: Vector Search on `embedding` plus Atlas Search on `text`, merged with reciprocal rank fusion, with a pre-filter on `source` when the agent asks for law only.
+Retrieval uses Vector Search on `embedding`, with a pre-filter on `source` when the agent asks for law only. The team cluster is a free M0, which allows at most 3 Search and Vector Search indexes in total. anabin already uses 2 (`inst_search`, `deg_search`), so the legal corpus gets one Vector Search index. Hybrid retrieval (adding Atlas Search on `text` with reciprocal rank fusion) needs a paid tier or the event credits.
 
 ## Agent design
 
@@ -438,5 +438,6 @@ The demo is three minutes with three personas. Each one shows a different part o
 - [ ] What are the event date, build-block length and demo time limit? The Luma page lists none.
 - [ ] Has anyone emailed the ZAB about reusing the anabin data? Until there is an answer, can we show it on stage from a private cluster?
 - [ ] Which Voyage model should we use: an English model plus translated chunks, or a multilingual model on the German originals?
-- [ ] Is a hosted Atlas cluster from the event credits available, or do we use our own free tier (M0, 512 MB)?
+- [x] Which cluster do we use? The team's free M0 cluster. anabin is loaded (about 67 MB of data) and both search indexes are READY.
+- [ ] Can we get event credits for a paid tier, to lift the M0 limit of 3 search indexes?
 - [ ] Should we pitch this as a startup (B2C, or B2B for relocation firms) or as a public-good tool?
