@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /typo3/
+Disallow: /uploads/pdfs/
+Disallow: /*?id=*
+Disallow: /*?eID=*
+Disallow: /*tx_solr[q]*
+Disallow: /*tx_solr[filter]*
+Disallow: /*tx_solr[sort]*
+Sitemap: https://www.make-it-in-germany.com/sitemap.xml

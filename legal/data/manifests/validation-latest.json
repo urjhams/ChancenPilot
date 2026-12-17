@@ -1,0 +1,86 @@
+{
+  "statutory_documents_checked": 13,
+  "integrity_issues": [],
+  "archive_comparison": "performed",
+  "unavailable_provenance_artifacts": [],
+  "points_table_rows": [
+    [
+      "1",
+      "4"
+    ],
+    [
+      "2",
+      "3"
+    ],
+    [
+      "3",
+      "2"
+    ],
+    [
+      "4",
+      "1"
+    ],
+    [
+      "5",
+      "1"
+    ],
+    [
+      "6",
+      "3"
+    ],
+    [
+      "7",
+      "2"
+    ],
+    [
+      "8",
+      "1"
+    ],
+    [
+      "9",
+      "2"
+    ],
+    [
+      "10",
+      "1"
+    ],
+    [
+      "11",
+      "1"
+    ],
+    [
+      "12",
+      "1"
+    ]
+  ],
+  "counts": {
+    "success": 13,
+    "failed": 0,
+    "skipped": 4
+  },
+  "document_bytes": 144575,
+  "raw_artifact_bytes": 1384044,
+  "gaps": [
+    {
+      "id": "miig-job-search",
+      "status": "skipped",
+      "reason": "Reuse terms could not be verified: Anti-bot/error page rejected: radware page"
+    },
+    {
+      "id": "miig-faq",
+      "status": "skipped",
+      "reason": "Reuse terms could not be verified: Anti-bot/error page rejected: radware page"
+    },
+    {
+      "id": "diplo-portal",
+      "status": "skipped",
+      "reason": "robots.txt disallows collection or policy unavailable: https://digital.diplo.de/chancenkarte"
+    },
+    {
+      "id": "diplo-bern",
+      "status": "skipped",
+      "reason": "Mission terms reserve all content rights; corpus reuse permission unestablished. Link/manual reference or obtain permission/export."
+    }
+  ],
+  "ready_for_phase2": false
+}
