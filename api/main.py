@@ -250,7 +250,7 @@ def respond(session: Session) -> StreamingResponse:
             # The UI shows its error line when a stream ends without "done". User text is never logged.
             log.error("chat failed: %s (status %s)", type(error).__name__, getattr(error, "status_code", "-"))
 
-    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+    return StreamingResponse(stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache, no-transform"})  # no-transform: gzip in the web server would hold the text back
 
 
 class ChatBody(BaseModel):
