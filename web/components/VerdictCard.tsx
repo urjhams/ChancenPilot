@@ -1,0 +1,71 @@
+import type { Check, Citation, Route, VerdictCardProps } from "@/lib/types";
+import { CitationChips } from "./CitationChips";
+import { AlertIcon, CheckIcon, CrossIcon } from "./icons";
+
+const ROUTES: Record<Route, { pill: string; title: string; ok: boolean }> = {
+  A: { pill: "You likely qualify", title: "Route A: your degree counts in Germany. No points needed.", ok: true },
+  B: { pill: "You likely qualify", title: "Route B: you qualify with points.", ok: true },
+  none: { pill: "Not yet", title: "You do not qualify yet.", ok: false },
+};
+
+const STATUS = {
+  pass: { Icon: CheckIcon, color: "text-pass", label: "Passed" },
+  unclear: { Icon: AlertIcon, color: "text-warn", label: "Unclear" },
+  fail: { Icon: CrossIcon, color: "text-warn", label: "Not met" },
+};
+
+function describe({ key, values }: Check): { label: string; text: string } {
+  switch (key) {
+    case "institution":
+      return { label: "University", text: `${values.name} is rated ${values.status} in anabin.` };
+    case "degree":
+      return { label: "Degree", text: `${values.name} ${values.rating} a German ${values.german_degree_type}.` };
+    default:
+      return { label: key, text: Object.values(values).join(" · ") };
+  }
+}
+
+export function VerdictCard({ data, citations }: { data: VerdictCardProps; citations: Citation[] }) {
+  const { pill, title, ok } = ROUTES[data.route] ?? ROUTES.none;
+  const PillIcon = ok ? CheckIcon : AlertIcon;
+
+  return (
+    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+      <span
+        className={`flex items-center gap-1 self-start rounded-chip px-2 py-1 text-meta font-semibold ${
+          ok ? "bg-pass-tint text-pass" : "bg-warn-tint text-warn"
+        }`}
+      >
+        <PillIcon className="size-3.5" />
+        {pill}
+      </span>
+      <h3 className="text-card font-bold text-balance">{title}</h3>
+
+      <ul className="flex flex-col gap-2">
+        {data.checks.map((check) => {
+          const { Icon, color, label: status } = STATUS[check.status] ?? STATUS.unclear;
+          const { label, text } = describe(check);
+          return (
+            <li key={check.key} className="flex gap-3">
+              <Icon className={`size-5 ${color}`} />
+              <div className="min-w-0">
+                <p className="text-row">
+                  <span className="sr-only">{status}: </span>
+                  <span className="font-semibold">{label}</span>
+                  <span className="block text-ink-2">{text}</span>
+                </p>
+                <CitationChips items={citations.filter(({ id }) => check.citation_ids?.includes(id))} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {data.route === "A" && (
+        <p className="rounded-option bg-ground px-3 py-2 text-note text-ink-2">
+          Print both anabin pages yourself. The visa office accepts them as proof.
+        </p>
+      )}
+    </section>
+  );
+}
