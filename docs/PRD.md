@@ -105,7 +105,7 @@ flowchart LR
     T2 -.->|query embedding| V["Voyage AI embeddings"]
 
     subgraph Ingest["Offline ingestion"]
-        I0["anabin public API dump<br/>raw JSONL, 2026-10-09"] --> I1["Atlas loader<br/>reuses build_db.py helpers"] --> C1
+        I0["anabin snapshot<br/>private, 2026-10-09"] --> I1["Atlas loader"] --> C1
         I2["Law and guidance crawler<br/>chunk + embed"] --> C2
     end
     I2 -.-> V
@@ -152,17 +152,13 @@ Both datasets live in one Atlas cluster in two databases, `anabin` and `legal`. 
 
 ### anabin (MongoDB)
 
-The anabin data is already scraped. A full dump of all 176 countries was taken on 2026-10-09 from anabin's public JSON API (`anabin.kmk.org/api/public/*`, no login). Every collection matched the API's reported total. At the event, the only remaining work is loading it into Atlas and writing the lookup tool.
+The prototype runs on a private research snapshot of anabin (as of 2026-10-09). The snapshot is not part of this repository and is not distributed. A production version needs a data license from the ZAB (see Risks). At the event, the remaining work is loading the snapshot into Atlas and writing the lookup tool.
 
 anabin is the ZAB's database for assessing foreign qualifications. An institution's status (H+ counted as a university in Germany, H+/- decided case by case, H- not counted) comes from its institution type. A degree's rating against a German degree is Entspricht, Gleichwertig or Bedingt vergleichbar (comparable with conditions).
 
-**What we have** (`/Volumes/PS3/DevResearch/insights/chancenkarte/anabin/`)
+**What we have**
 
-| Artifact | Size | Notes |
-| --- | --- | --- |
-| `raw/*.jsonl` (9 collections) | 747 MB | API records as returned, deeply nested; regenerable, never committed to git |
-| `anabin.sqlite` | 109 MB | Normalized tables + FTS5 indexes, built by `build_db.py` |
-| `scrape.py` / `build_db.py` | — | Python stdlib only; resumable sequential scrape at a 1.2 s interval |
+The snapshot lives outside the repo. The loader reads its location from the `ANABIN_SNAPSHOT_PATH` environment variable.
 
 | Collection | Rows | Breakdown |
 | --- | --- | --- |
@@ -177,7 +173,7 @@ anabin is the ZAB's database for assessing foreign qualifications. An institutio
 
 **Atlas collections**
 
-The raw records already use Mongo-style 24-hex ObjectIds, so `_id` is kept as anabin's own id. The loader reuses the helpers in `build_db.py` (`text()` strips HTML, `fold()` removes diacritics, `names()` gathers aliases). It writes four collections the tool reads, plus `countries` and `meta`. Each record repeats its country's `iso3`, so lookups never need a join. Normalized, the data is about 110 MB, which fits in an M0 free cluster (512 MB).
+The raw records already use Mongo-style 24-hex ObjectIds, so `_id` is kept as anabin's own id. The loader normalizes text (`text()` strips HTML, `fold()` removes diacritics, `names()` gathers aliases). It writes four collections the tool reads, plus `countries` and `meta`. Each record repeats its country's `iso3`, so lookups never need a join. Normalized, the data is about 110 MB, which fits in an M0 free cluster (512 MB).
 
 ```json
 // anabin.institutions  (32,630)
@@ -218,7 +214,7 @@ The raw records already use Mongo-style 24-hex ObjectIds, so `_id` is kept as an
 // anabin.degree_types  (1,668): name, abbreviation, degree_class,
 //   studies_years {min, max}, comment, requirement, equivalences[] (same shape)
 // anabin.countries  (176): iso3, name_de, name_en, name_official, region
-// anabin.meta: { _id: "anabin", source: "https://anabin.kmk.org/api/public/",
+// anabin.meta: { _id: "anabin", source: "anabin snapshot",
 //                fetched_at: "2026-10-09T15:33:42+0200" }
 ```
 
@@ -429,10 +425,10 @@ The demo is three minutes with three personas. Each one shows a different part o
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
-| anabin terms of use allow copies only for personal, non-commercial use; storing it in another database needs prior written consent, and §87b UrhG protects the database | A public demo or startup pitch on a copy may breach the terms | Keep the repo and the cluster private; email zabservice@kmk.org now; fallback: use the copy only as a search index and send users to the anabin page for the result |
+| anabin terms of use allow copies only for personal, non-commercial use; storing it in another database needs prior written consent, and §87b UrhG protects the database | A public demo or startup pitch on a copy may breach the terms | Repo contains no anabin data or collection code; snapshot and cluster stay private; ask the ZAB (zabservice@kmk.org) for permission; fallback: use the snapshot only as a search index and send users to anabin for the result. |
 | Legal Services Act (RDG): judging an individual case is a licensed legal service | Legal exposure if this becomes a product | Verdicts come from deterministic public rules and are worded as information; review by a legal-tech lawyer before any launch |
 | Points table or funds amount out of date | Wrong verdict on stage | Legal owner re-checks against the official sources; show the as-of date in the UI |
-| anabin data ages (dump from 2026-10-09) | Stale status for a few institutions | Show the fetch date in every anabin citation; re-run the resumable scraper before launch |
+| anabin data ages (snapshot from 2026-10-09) | Stale status for a few institutions | Show the fetch date in every anabin citation; refresh the snapshot before launch |
 | LLM skips a tool or invents a citation | Loss of trust in the demo | Code computes the verdict; citation check in post-processing; cached demo path |
 | Venue Wi-Fi fails | Live demo breaks | Cached tool results and a recorded backup video |
 | Integration is late | No end-to-end flow | Contracts frozen in hour 1; stubs from the start; 14:00 gate |
