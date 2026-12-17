@@ -22,13 +22,12 @@ from fastapi.responses import StreamingResponse  # noqa: E402
 from pydantic import BaseModel, Field, ValidationError  # noqa: E402
 
 import anabin  # noqa: E402
+import legal  # noqa: E402
 from points import Profile, calculate  # noqa: E402
 
 log = logging.getLogger("uvicorn.error")
 client = anthropic.Anthropic()
 MODEL = os.environ.get("CHAT_MODEL", "claude-sonnet-5-5")
-LAW = json.loads((Path(__file__).parent / "law.json").read_text(encoding="utf-8"))
-LAW_URL = "https://www.gesetze-im-internet.de/aufenthg_2004/__20b.html"
 ANABIN_URL = "https://anabin.kmk.org"
 MAX_STEPS = 6
 MAX_SESSIONS = 200
@@ -44,7 +43,7 @@ How to check eligibility:
 
 If a fact changes or the user asks "what if I reach B1?", call points_calculator again with the change.
 
-Questions about the rules: call search_law first and answer only from its text, in plain words. Cite each rule exactly by its section name, like this: §20a Abs. 2 AufenthG. If the text does not answer the question, say you could not verify it.
+Questions about the rules: call legal_search first with every section that can matter, and answer only from its text, in plain words and only what was asked. Cite each rule exactly by its section name, like this: §20a Abs. 2 AufenthG. If the text does not answer the question, say you could not verify it. Use at most 120 words, except when the user asks for the full points list. Name language levels by their CEFR level: einfache is A1, hinreichende A2, ausreichende B1, gute B2.
 
 Call tools without writing any text before the call. Never guess which university the user means.
 Never state points, ratings or a verdict that did not come from a tool. The app already shows that this is not legal advice. For topics outside the Opportunity Card, say in one sentence that you only cover the card.
@@ -68,8 +67,13 @@ TOOLS = [
         }}),
     _tool("points_calculator", "Decide the route, count the points and list the next steps. Uses the university that was confirmed or picked.",
           {key: value for key, value in Profile.model_json_schema().items() if key != "description"}),
-    _tool("search_law", "Get the text of §20a and §20b AufenthG (work rights, requirements, duration, points) and the proof-of-funds amount.",
-          {"type": "object", "additionalProperties": False, "required": [], "properties": {}}),
+    _tool("legal_search", "Get the official German text of law sections. Work rights, requirements and duration of the card are in "
+          "§20a AufenthG. Points need §20b and Anlage AufenthG. Language levels and secured living costs are defined in §2 AufenthG. "
+          "All sections: " + "; ".join(f"{name} ({title})" for name, title in legal.SECTIONS.items()),
+          {"type": "object", "additionalProperties": False, "required": ["answer_language", "sections"], "properties": {
+              "answer_language": {"type": "string", "description": "language of the user's last message, for example English. "
+                                  "A German term in an English question does not make it German"},
+              "sections": {"type": "array", "items": {"type": "string", "enum": list(legal.SECTIONS)}}}}),
 ]
 
 
@@ -78,6 +82,7 @@ class Session:
     messages: list = field(default_factory=list)
     institution: dict | None = None
     degrees: dict = field(default_factory=dict)
+    law: dict = field(default_factory=dict)  # every paragraph Claude has read so far
     cards: int = 0
 
     def add_user_text(self, text: str) -> None:
@@ -158,9 +163,15 @@ class Turn:
         if name == "points_calculator":
             return (yield from self.points_calculator(args))
         yield "tool_status", {"step": "legal_search", "state": "running"}
-        self.cite_law("law", "guidance")
+        chunks = legal.search(args["sections"])
+        self.session.law |= {chunk["id"]: chunk for chunk in chunks}
         yield "tool_status", {"step": "legal_search", "state": "done"}
-        return [{"section": chunk["label"], "text": chunk["text"]} for chunk in LAW], False
+        if not chunks:
+            return "Name at least one section.", True
+        # The German text pulls the answer into German, so Claude names the language before it reads the text.
+        return {"sections": [{"section": chunk["label"], "text": chunk["text"]} for chunk in chunks],
+                "reminder": f"Write the whole answer in {args['answer_language']}, from the first word. "
+                            "Do not mention the language."}, False
 
     def anabin_lookup(self, iso3: str, institution: str | None, degree_names: list[str]):
         yield "tool_status", {"step": "profile", "state": "done"}
@@ -206,30 +217,28 @@ class Turn:
         if degree:
             self.cite(f"anabin:deg:{degree['id']}", "anabin", "anabin: degree", ANABIN_URL)
         if result["breakdown"]:
-            self.cite("law:aufenthg-20b", "law", "§20b AufenthG", LAW_URL)
-        self.cite_law("guidance")
+            self.cite_chunk(legal.CHUNKS[legal.POINTS_LAW])
+        self.session.law[legal.FUNDS["id"]] = legal.FUNDS  # next_steps names the amount
         return result, False
 
     def card(self, component: str, props: dict) -> tuple[str, dict]:
         self.session.cards += 1
         return "ui", {"id": f"card-{self.session.cards}", "component": component, "props": props}
 
-    def cite(self, citation_id: str, kind: str, label: str, url: str) -> None:
-        self.citations[citation_id] = {"id": citation_id, "kind": kind, "label": label, "url": url}
+    def cite(self, citation_id: str, kind: str, label: str, url: str, **quote: str) -> None:
+        self.citations[citation_id] = {"id": citation_id, "kind": kind, "label": label, "url": url, **quote}
 
-    def cite_law(self, *kinds: str) -> None:
-        for chunk in LAW:
-            if chunk["kind"] in kinds:
-                self.cite(chunk["id"], chunk["kind"], chunk["label"], chunk["url"])
+    def cite_chunk(self, chunk: dict) -> None:
+        # Only the law text is an original. The guidance text is our summary, so it must not show as a quote.
+        quote = {"title": chunk["title"], "quote": chunk["text"]} if chunk["kind"] == "law" else {}
+        self.cite(chunk["id"], chunk["kind"], chunk["label"], chunk["url"], **quote)
 
     def used_citations(self) -> list[dict]:
-        """cite_law adds every section, so keep only the ones the answer names."""
-        searched = {chunk["id"] for chunk in LAW}
-        text = " ".join(self.text.split()).replace("§ ", "§")
-        return [item for item in self.citations.values()
-                if item["id"] not in searched
-                or item["label"].removesuffix(" AufenthG") in text
-                or (item["kind"] == "guidance" and any(amount in text for amount in ("1,091", "1.091", "1091")))]
+        """The sources of the cards, plus each paragraph that Claude has read and the answer names."""
+        for chunk in self.session.law.values():
+            if legal.is_cited(chunk, self.text):
+                self.cite_chunk(chunk)
+        return list(self.citations.values())
 
 
 def respond(session: Session) -> StreamingResponse:

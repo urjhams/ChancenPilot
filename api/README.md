@@ -27,6 +27,6 @@ Tests: `.venv/bin/python -m unittest discover api`
 - `main.py`: endpoints, the agent loop and its three tools
 - `points.py`: route, points, missing facts and next steps, plain rules without the LLM
 - `anabin.py`: stand-in for the anabin workstream. `SHORT_NAMES` holds nicknames such as 华工
-- `law.json`: stand-in for the legal workstream. Text of §20a and §20b AufenthG plus the 2026 funds amount
+- `legal.py`: returns the law sections Claude asks for, from `legal/data/processed/legal_chunks.jsonl`. Also holds the 2026 funds amount, because the corpus has no guidance pages yet
 
 Sessions live in memory and are gone after a restart.
