@@ -1,0 +1,23 @@
+# Data: never commit
+raw/
+data/
+*.jsonl
+*.sqlite
+*.sqlite3
+*.db
+snapshot/
+
+# Collection code stays outside this repo
+scrape*.py
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Tooling
+__pycache__/
+.venv/
+node_modules/
+.next/
+.DS_Store
