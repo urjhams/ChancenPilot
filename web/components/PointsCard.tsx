@@ -14,7 +14,7 @@ const LABELS: Record<string, string> = {
   age_35_or_under: "Age 35 or under",
   age_36_to_40: "Age 36 to 40",
   prior_stay: "Earlier stay in Germany",
-  spouse: "Partner applies too",
+  spouse: "Spouse applies too",
 };
 
 export function PointsCard({ data }: { data: PointsCardProps }) {
