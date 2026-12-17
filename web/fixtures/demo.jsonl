@@ -1,0 +1,17 @@
+{"note":"SAMPLE DATA. Fictional demo stream, not anabin output. {{id}} and {{name}} are filled in from the picked candidate."}
+{"on":"message","event":"tool_status","data":{"step":"profile","state":"running"}}
+{"on":"message","event":"tool_status","data":{"step":"profile","state":"done"}}
+{"on":"message","event":"tool_status","data":{"step":"anabin_lookup","state":"running"}}
+{"on":"message","event":"tool_status","data":{"step":"anabin_lookup","state":"done"}}
+{"on":"message","event":"ui","data":{"id":"picker-1","component":"CandidatePicker","props":{"mode":"choose","query":"华工","institution_candidates":[{"id":"sample-hust","name":"Huazhong University of Science and Technology","name_local":"华中科技大学","city":"Wuhan","status":"H+"},{"id":"sample-scut","name":"South China University of Technology","name_local":"华南理工大学","city":"Guangzhou","status":"H+"}],"fetched_at":"2026-10-09"}}}
+{"on":"message","event":"done","data":{}}
+{"on":"pick_institution","event":"ui","data":{"id":"picker-1","component":"CandidatePicker","props":{"mode":"choose","query":"华工","institution_candidates":[{"id":"sample-hust","name":"Huazhong University of Science and Technology","name_local":"华中科技大学","city":"Wuhan","status":"H+"},{"id":"sample-scut","name":"South China University of Technology","name_local":"华南理工大学","city":"Guangzhou","status":"H+"}],"fetched_at":"2026-10-09","selected_id":"{{id}}"}}}
+{"on":"pick_institution","event":"tool_status","data":{"step":"points_calculator","state":"running"}}
+{"on":"pick_institution","event":"tool_status","data":{"step":"points_calculator","state":"done"}}
+{"on":"pick_institution","event":"text_delta","data":{"text":"Good news. "}}
+{"on":"pick_institution","event":"text_delta","data":{"text":"Here is "}}
+{"on":"pick_institution","event":"text_delta","data":{"text":"what I found."}}
+{"on":"pick_institution","event":"ui","data":{"id":"verdict-1","component":"VerdictCard","props":{"route":"A","checks":[{"key":"institution","status":"pass","values":{"name":"{{name}}","status":"H+"},"citation_ids":["anabin:inst:{{id}}"]},{"key":"degree","status":"pass","values":{"name":"Bachelor (学士)","rating":"entspricht","german_degree_type":"Bachelor"},"citation_ids":["anabin:degree:sample-bachelor"]}]}}}
+{"on":"pick_institution","event":"ui","data":{"id":"points-1","component":"PointsCard","props":{"route":"A","points":6,"threshold":6,"breakdown":[{"criterion":"age_35_or_under","points":2,"legal_ref":"§20b Abs. 1 Nr. 9","needs_proof":false},{"criterion":"experience_2_in_5","points":2,"legal_ref":"§20b Abs. 1 Nr. 7","needs_proof":false},{"criterion":"german_a2","points":1,"legal_ref":"§20b Abs. 1 Nr. 4","needs_proof":false},{"criterion":"english_c1","points":1,"legal_ref":"§20b Abs. 1 Nr. 5","needs_proof":true}]}}}
+{"on":"pick_institution","event":"citations","data":{"items":[{"id":"anabin:inst:{{id}}","kind":"anabin","label":"anabin: university","url":"https://anabin.kmk.org"},{"id":"anabin:degree:sample-bachelor","kind":"anabin","label":"anabin: degree","url":"https://anabin.kmk.org"},{"id":"law:aufenthg-20b","kind":"law","label":"§20b AufenthG","url":"https://www.gesetze-im-internet.de/aufenthg_2004/__20b.html"},{"id":"guidance:mig","kind":"guidance","label":"Make it in Germany","url":"https://www.make-it-in-germany.com/en/visa-residence/types/job-search-opportunity-card"}]}}
+{"on":"pick_institution","event":"done","data":{}}

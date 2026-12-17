@@ -1,0 +1,23 @@
+{"note":"SAMPLE DATA. Fictional demo stream."}
+{"on":"message","event":"tool_status","data":{"step":"legal_search","state":"running"}}
+{"on":"message","event":"tool_status","data":{"step":"legal_search","state":"done"}}
+{"on":"message","event":"text_delta","data":{"text":"Yes, within "}}
+{"on":"message","event":"text_delta","data":{"text":"limits. While "}}
+{"on":"message","event":"text_delta","data":{"text":"you look "}}
+{"on":"message","event":"text_delta","data":{"text":"for a "}}
+{"on":"message","event":"text_delta","data":{"text":"job on "}}
+{"on":"message","event":"text_delta","data":{"text":"the Opportunity "}}
+{"on":"message","event":"text_delta","data":{"text":"Card you "}}
+{"on":"message","event":"text_delta","data":{"text":"may work "}}
+{"on":"message","event":"text_delta","data":{"text":"part-time up "}}
+{"on":"message","event":"text_delta","data":{"text":"to 20 "}}
+{"on":"message","event":"text_delta","data":{"text":"hours a "}}
+{"on":"message","event":"text_delta","data":{"text":"week and "}}
+{"on":"message","event":"text_delta","data":{"text":"do trial "}}
+{"on":"message","event":"text_delta","data":{"text":"work of "}}
+{"on":"message","event":"text_delta","data":{"text":"up to "}}
+{"on":"message","event":"text_delta","data":{"text":"2 weeks "}}
+{"on":"message","event":"text_delta","data":{"text":"with an "}}
+{"on":"message","event":"text_delta","data":{"text":"employer."}}
+{"on":"message","event":"citations","data":{"items":[{"id":"law:aufenthg-20a","kind":"law","label":"§20a AufenthG","url":"https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html"},{"id":"guidance:mig","kind":"guidance","label":"Make it in Germany","url":"https://www.make-it-in-germany.com/en/visa-residence/types/job-search-opportunity-card"}]}}
+{"on":"message","event":"done","data":{}}
