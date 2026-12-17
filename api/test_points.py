@@ -45,6 +45,15 @@ class PointsTest(unittest.TestCase):
     def test_exclusive_rows_count_once(self):
         self.check("A", 2 + 3 + 3 + 1, german_level="C1", work_years_last_5=5, work_years_last_7=7)
 
+    def test_work_years_given_for_one_period(self):
+        self.check("B", 6, degree=POSTGRADUATE, english_level="none", work_years_last_5=5, work_years_last_7=None)
+        self.check("A", 6, work_years_last_5=None, work_years_last_7=4)
+        self.check("A", 4, work_years_last_5=None, work_years_last_7=3)
+
+    def test_partial_recognition_needs_no_degree(self):
+        result = self.check("B", 10, institution=None, degree=None, partial_recognition=True)
+        self.assertNotIn("ZAB", result["next_steps"][0])
+
     def test_age_limits(self):
         self.check("A", 6, age=35)
         self.check("A", 5, age=36)

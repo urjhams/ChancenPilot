@@ -43,6 +43,13 @@ class LegalTest(unittest.TestCase):
         self.assertEqual(cited("§2 Abs. 11 AufenthG means B1."), ["§2 Abs. 11 AufenthG"])
         self.assertEqual(cited("You need EUR 1,091 per month."), ["Make it in Germany"])
         self.assertEqual(cited("No source here."), [])
+        both = ["§20a Abs. 3 AufenthG", "§20a Abs. 4 AufenthG"]
+        for answer in ("§20a Abs. 3 und 4 AufenthG", "§ 20a Absatz 3, 4 AufenthG.", "（§20a Abs. 3和4 AufenthG）", "§20a Abs. 3 and Abs. 4."):
+            self.assertEqual(cited(answer), both, answer)
+        self.assertEqual(cited("§20a Abs. 3 and 6 points"), both[:1])
+        self.assertEqual(cited("See the Annex AufenthG."), ["Anlage AufenthG"])
+        self.assertEqual(cited("§8 Abs. 1 Satz 2 AufenthG"), [])
+        self.assertEqual(cited("§8 Abs. 1 BeschV"), ["§8 Abs. 1 BeschV"])
 
 
 if __name__ == "__main__":

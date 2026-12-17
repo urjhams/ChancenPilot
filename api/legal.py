@@ -36,9 +36,22 @@ def search(sections: list[str]) -> list[dict]:
 
 
 def is_cited(chunk: dict, answer: str) -> bool:
-    answer = " ".join(answer.split()).replace("§ ", "§")
+    answer = _normalize(answer)
     if chunk["kind"] == "guidance":
         return re.search(r"1[.,  ]?091", answer) is not None
-    # "§2 Abs. 1" must not match "§2 Abs. 11" or "§2 Abs. 1a".
-    section = chunk["label"].rsplit(" ", 1)[0]
-    return re.search(re.escape(section) + "(?![0-9a-z])", answer) is not None
+    section, law = chunk["label"].rsplit(" ", 1)
+    other = "BeschV" if law == "AufenthG" else "AufenthG"
+    # "§2 Abs. 1" must not match "§2 Abs. 11", "§2 Abs. 1a" or "§2 Abs. 1 Satz 2" of the other law.
+    return re.search(rf"{re.escape(section)}(?![0-9a-z])(?!(?: (?:Satz|Nr\.) \w+)* {other})", answer) is not None
+
+
+def _normalize(answer: str) -> str:
+    """Writes every citation as "§20a Abs. 3", also in "§ 20a Absatz 3 und 4 AufenthG"."""
+    answer = " ".join(answer.split()).replace("§ ", "§")
+    answer = re.sub(r"(?:Absatz|Abs\.?) ?(?=\d)", "Abs. ", answer)
+    answer = re.sub(r"\bAnnex\b", "Anlage", answer)
+    number, joint = r"\d+[a-z]?", r"(?:, ?| ?(?:und|and|和|及|、|và) ?)"
+    # The ending keeps "§20a Abs. 3 and 6 points" from citing Abs. 6.
+    return re.sub(
+        rf"(§{number}) Abs\. ({number}(?:{joint}(?:Abs\. )?{number})+)(?= ?(?:AufenthG|BeschV)|[).,;，。）]|$)",
+        lambda match: ", ".join(f"{match[1]} Abs. {item}" for item in re.findall(number, match[2])), answer)

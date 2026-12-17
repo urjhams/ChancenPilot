@@ -24,16 +24,19 @@ class Profile(BaseModel):
     german_certificate: bool = Field(description="true only if the user says they hold a German certificate")
     english_level: Level = Field(description="CEFR level of English. Map scores, for example IELTS 5.5-6.5 to B2 and 7.0-8.0 to C1")
     english_certificate: bool = Field(description="true only if the certificate itself states the CEFR level. A mapped IELTS or TOEFL score is false")
-    work_years_last_5: float | None = Field(description="years of work related to the degree, within the last 5 years")
-    work_years_last_7: float | None = Field(description="years of work related to the degree, within the last 7 years")
+    work_years_last_5: float | None = Field(description="years of work related to the degree and done after it was awarded, within the last 5 years")
+    work_years_last_7: float | None = Field(description="years of work related to the degree and done after it was awarded, within the last 7 years")
     isco08_code: str | None = Field(description="ISCO-08 code of the occupation the degree qualifies for, for example 2411 for accountants")
     six_months_in_germany: bool = Field(description="6+ months of continuous legal stay in Germany in the last 5 years, no Schengen short stay")
-    partner_applies_too: bool
+    partner_applies_too: bool = Field(description="true only if a spouse or registered civil partner also qualifies, applies at the same office and moves together with the user. An unmarried partner does not count")
     partial_recognition: bool = Field(description="a German authority found the qualification partly equivalent")
 
 
 def calculate(profile: Profile, institution: dict | None, degree: dict | None) -> dict:
     german, english = LEVELS.index(profile.german_level), LEVELS.index(profile.english_level)
+    # Each period says something about the other one, and the user often gives only one of them.
+    work_7 = max(profile.work_years_last_7 or 0, profile.work_years_last_5 or 0)
+    work_5 = max(profile.work_years_last_5 or 0, work_7 - 2)
     rows = []
 
     def add(criterion, points, number, needs_proof=False):
@@ -50,9 +53,9 @@ def calculate(profile: Profile, institution: dict | None, degree: dict | None) -
         add("german_a2", 1, 4, not profile.german_certificate)
     if english >= LEVELS.index("C1"):
         add("english_c1", 1, 5, not profile.english_certificate)
-    if (profile.work_years_last_7 or 0) >= 5:
+    if work_7 >= 5:
         add("experience_5_in_7", 3, 6)
-    elif (profile.work_years_last_5 or 0) >= 2:
+    elif work_5 >= 2:
         add("experience_2_in_5", 2, 7)
     if (profile.isco08_code or "").startswith(SHORTAGE_GROUPS):
         add("shortage_occupation", 1, 8)
@@ -82,7 +85,7 @@ def calculate(profile: Profile, institution: dict | None, degree: dict | None) -
         "route": route, "points": points, "threshold": THRESHOLD, "breakdown": rows,
         "checks": _checks(institution, degree),
         "missing_facts": _missing_facts(profile, degree),
-        "next_steps": _next_steps(route, points, german, english, has_language, has_qualification),
+        "next_steps": _next_steps(route, points, german, english, has_language, has_qualification, profile.partial_recognition),
     }
 
 
@@ -97,10 +100,12 @@ def _missing_facts(profile: Profile, degree: dict | None) -> list[str]:
     return [name for name, is_missing in missing.items() if is_missing]
 
 
-def _next_steps(route, points, german, english, has_language, has_qualification) -> list[str]:
+def _next_steps(route, points, german, english, has_language, has_qualification, partial_recognition) -> list[str]:
     funds = "Prepare proof of funds: EUR 1,091 per month (2026 amount), for example in a blocked account."
     if route == "A":
         return ["Print the anabin pages of the university and the degree as proof.", funds]
+    if route == "B" and partial_recognition:  # §20b Abs. 1 Satz 2: no state recognition at home needed
+        return ["Include the notice of the German authority that found the qualification partly equivalent.", funds]
     if route == "B":
         return ["Order a ZAB statement that confirms the degree is state-recognized in its home country.", funds]
     steps = []
