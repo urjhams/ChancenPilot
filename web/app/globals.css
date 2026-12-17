@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Design tokens. The resets remove Tailwind's defaults so nothing else can be used. */
+@theme {
+  --color-*: initial;
+  --color-ground: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-line: #e5e7eb;
+  --color-ink: #111827;
+  --color-ink-2: #374151;
+  --color-ink-3: #4b5563;
+  --color-accent: #1e40af;
+  --color-accent-tint: #eef2ff;
+  --color-accent-line: #c7d2fe;
+  --color-pass: #166534;
+  --color-pass-tint: #dcfce7;
+  --color-warn: #92400e;
+  --color-warn-tint: #fef3c7;
+
+  --radius-*: initial;
+  --radius-tail: 4px;
+  --radius-chip: 6px;
+  --radius-option: 12px;
+  --radius-card: 18px;
+
+  --text-*: initial;
+  --text-title: 28px;
+  --text-title--line-height: 34px;
+  --text-card: 18px;
+  --text-card--line-height: 24px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-row: 14px;
+  --text-row--line-height: 20px;
+  --text-note: 13px;
+  --text-note--line-height: 19px;
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-disclaimer: 11px;
+  --text-disclaimer--line-height: 15px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-noto-sc), sans-serif;
+}
+
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
