@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "phase": 1,
+  "generated_at": "2026-12-17T11:52:17.485192+00:00",
+  "documents": [
+    {
+      "id": "miig-job-search",
+      "source_name": "Make it in Germany",
+      "title": null,
+      "original_url": "https://www.make-it-in-germany.com/en/visa-recognition/opportunity-card/job-search",
+      "final_url": null,
+      "language": "en",
+      "retrieved_at": null,
+      "legal_section": null,
+      "publication_date": null,
+      "amendment_date": null,
+      "valid_from": null,
+      "content_format": null,
+      "sha256": null,
+      "status": "skipped",
+      "error": "Reuse terms could not be verified: Anti-bot/error page rejected: radware page",
+      "attempted_at": "2026-12-17T11:52:13.292970+00:00"
+    },
+    {
+      "id": "miig-faq",
+      "source_name": "Make it in Germany",
+      "title": null,
+      "original_url": "https://www.make-it-in-germany.com/en/visa-recognition/opportunity-card/questions-answers",
+      "final_url": null,
+      "language": "en",
+      "retrieved_at": null,
+      "legal_section": null,
+      "publication_date": null,
+      "amendment_date": null,
+      "valid_from": null,
+      "content_format": null,
+      "sha256": null,
+      "status": "skipped",
+      "error": "Reuse terms could not be verified: Anti-bot/error page rejected: radware page",
+      "attempted_at": "2026-12-17T11:52:13.293344+00:00"
+    },
+    {
+      "id": "diplo-portal",
+      "source_name": "Federal Foreign Office",
+      "title": null,
+      "original_url": "https://digital.diplo.de/chancenkarte",
+      "final_url": null,
+      "language": "de",
+      "retrieved_at": null,
+      "legal_section": null,
+      "publication_date": null,
+      "amendment_date": null,
+      "valid_from": null,
+      "content_format": null,
+      "sha256": null,
+      "status": "skipped",
+      "error": "robots.txt disallows collection or policy unavailable: https://digital.diplo.de/chancenkarte",
+      "attempted_at": "2026-12-17T11:52:15.229312+00:00"
+    },
+    {
+      "id": "diplo-bern",
+      "source_name": "Federal Foreign Office — Embassy Bern",
+      "title": null,
+      "original_url": "https://bern.diplo.de/ch-de/service/visumundeinreise/chancenkarte-2658810",
+      "final_url": null,
+      "language": "de",
+      "retrieved_at": null,
+      "legal_section": null,
+      "publication_date": null,
+      "amendment_date": null,
+      "valid_from": null,
+      "content_format": null,
+      "sha256": null,
+      "status": "skipped",
+      "error": "Mission terms reserve all content rights; corpus reuse permission unestablished. Link/manual reference or obtain permission/export.",
+      "attempted_at": "2026-12-17T11:52:17.484387+00:00"
+    }
+  ],
+  "access_evidence": [
+    {
+      "url": "https://www.gesetze-im-internet.de/robots.txt",
+      "retrieved_at": "2026-12-17T11:52:06.646101+00:00",
+      "sha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "path": "data/access/www.gesetze-im-internet.de-robots-e5c4b84484ee4216.txt"
+    },
+    {
+      "url": "https://www.make-it-in-germany.com/robots.txt",
+      "retrieved_at": "2026-12-17T11:52:12.753069+00:00",
+      "sha256": "4256bbcaa36de81a0b51671d4617dd1dac04076ec87026099d4cb9375fb91839",
+      "path": "data/access/www.make-it-in-germany.com-robots-4256bbcaa36de81a.txt"
+    },
+    {
+      "url": "https://digital.diplo.de/robots.txt",
+      "retrieved_at": "2026-12-17T11:52:15.229040+00:00",
+      "sha256": "a71947fb70496190c01031170ef74a4f2ccd5aeaa65163ce5a3a3aaac011122e",
+      "path": "data/access/digital.diplo.de-robots-a71947fb70496190.txt"
+    },
+    {
+      "url": "https://bern.diplo.de/robots.txt",
+      "retrieved_at": "2026-12-17T11:52:16.344126+00:00",
+      "sha256": "9b96207832e23eaa349dbd7a50692b368f57b481905c29a35b1bc9be4d4070c8",
+      "path": "data/access/bern.diplo.de-robots-9b96207832e23eaa.txt"
+    },
+    {
+      "url": "https://bern.diplo.de/ch-de/impressum",
+      "retrieved_at": "2026-12-17T11:52:17.480798+00:00",
+      "sha256": "3fc628e258a418cd15871baa03a6291fd80ab267b6cc7ffe66c45aa262fa06be",
+      "path": "data/access/bern-terms-3fc628e258a418cd.txt"
+    }
+  ],
+  "counts": {
+    "success": 0,
+    "failed": 0,
+    "skipped": 4
+  },
+  "document_bytes": 0
+}

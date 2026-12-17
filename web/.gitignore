@@ -1,0 +1,5 @@
+next-env.d.ts
+*.tsbuildinfo
+
+# The root .gitignore blocks *.jsonl. These are fictional sample streams, not anabin data.
+!fixtures/*.jsonl

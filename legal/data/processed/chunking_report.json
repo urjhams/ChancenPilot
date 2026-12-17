@@ -1,0 +1,345 @@
+{
+  "phase": 2,
+  "policy": {
+    "version": "phase2-v1",
+    "token_estimation": "ceil(UTF-8 text bytes / 4); heuristic, not a model tokenizer",
+    "long_paragraph_threshold_estimated_tokens": 800,
+    "statutory_splitting": "one complete Absatz; unnumbered sections have no invented Absatz; one complete annex",
+    "guidance_target_estimated_tokens": 400
+  },
+  "input_manifest_success_records": 13,
+  "input_documents": 13,
+  "total_chunks": 63,
+  "chunks_per_source": {
+    "AufenthG": 54,
+    "BeschV": 9
+  },
+  "chunks_per_section": {
+    "AufenthG Anlage": 1,
+    "AufenthG §16d": 6,
+    "AufenthG §18": 5,
+    "AufenthG §18a": 1,
+    "AufenthG §18b": 1,
+    "AufenthG §18g": 7,
+    "AufenthG §2": 18,
+    "AufenthG §20a": 7,
+    "AufenthG §20b": 3,
+    "AufenthG §81a": 5,
+    "BeschV §2a": 2,
+    "BeschV §36": 4,
+    "BeschV §8": 3
+  },
+  "chunk_sizes": {
+    "characters": {
+      "min": 65,
+      "max": 3734,
+      "average": 730.52,
+      "total": 46023
+    },
+    "utf8_bytes": {
+      "min": 67,
+      "max": 3809,
+      "average": 744.11,
+      "total": 46879
+    },
+    "estimated_tokens": {
+      "min": 17,
+      "max": 953,
+      "average": 186.38,
+      "total": 11742
+    }
+  },
+  "duplicate_documents_removed": [],
+  "duplicate_chunks_removed": [],
+  "identical_document_content_groups_retained": [],
+  "identical_chunk_text_groups_retained": [],
+  "missing_required_metadata_fields": 0,
+  "expected_null_fields": {
+    "text_en": 63,
+    "valid_from": 63,
+    "paragraph_number": 3
+  },
+  "unknown_source_metadata": {
+    "publication_date": 13,
+    "valid_from": 13,
+    "amendment_date": 0
+  },
+  "flagged_long_paragraphs": [
+    {
+      "id": "aufenthg-16d-abs3",
+      "estimated_tokens": 953
+    }
+  ],
+  "validation": {
+    "schema": "passed",
+    "source_wording_and_coverage": "passed",
+    "input_hashes": "passed"
+  },
+  "accepted_missing_sources": [
+    {
+      "id": "miig-job-search",
+      "reason": "Reuse terms could not be verified: Anti-bot/error page rejected: radware page"
+    },
+    {
+      "id": "miig-faq",
+      "reason": "Reuse terms could not be verified: Anti-bot/error page rejected: radware page"
+    },
+    {
+      "id": "diplo-portal",
+      "reason": "robots.txt disallows collection or policy unavailable: https://digital.diplo.de/chancenkarte"
+    },
+    {
+      "id": "diplo-bern",
+      "reason": "Mission terms reserve all content rights; corpus reuse permission unestablished. Link/manual reference or obtain permission/export."
+    }
+  ],
+  "limitations": [
+    "Statutory MVP subset only; four guidance gaps accepted for Phase 2",
+    "Token counts are byte-based estimates, not Voyage tokenization",
+    "Long paragraphs are flagged and never subdivided automatically",
+    "No verified translations or individual validity dates available",
+    "No embeddings, indexes, database connection or retrieval evaluation"
+  ],
+  "prd_errata": [
+    {
+      "topic": "employment permissions",
+      "incorrect_sample": "aufenthg-20a-abs4",
+      "correct_chunk": "aufenthg-20a-abs2",
+      "reference": "§20a Abs. 2"
+    }
+  ],
+  "representative_documents": [
+    {
+      "_id": "aufenthg-20a-abs1",
+      "source": "AufenthG",
+      "section": "§20a Abs. 1",
+      "lang": "de",
+      "text": "(1) Eine Chancenkarte ist eine Aufenthaltserlaubnis zur Suche nach einer Erwerbstätigkeit oder nach Maßnahmen zur Anerkennung ausländischer Berufsqualifikationen.",
+      "text_en": null,
+      "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html",
+      "valid_from": null,
+      "section_number": "20a",
+      "paragraph_number": "1",
+      "section_title": "Chancenkarte; Verordnungsermächtigung",
+      "chunk_kind": "paragraph",
+      "legal_hierarchy": [
+        "020 Kapitel 2 Einreise und Aufenthalt im Bundesgebiet",
+        "020040 Abschnitt 4 Aufenthalt zum Zweck der Erwerbstätigkeit"
+      ],
+      "retrieved_at": "2026-12-17T11:52:08.553059+00:00",
+      "source_notes": null,
+      "tables": [],
+      "text_sha256": "91c7e6356e7722139b698371af4c91f3602c1db993ad6d89ce2d7d4e469ebf08",
+      "size": {
+        "characters": 162,
+        "utf8_bytes": 165,
+        "estimated_tokens": 42
+      },
+      "review_flags": [],
+      "provenance": {
+        "id": "aufenthg_2004-20a",
+        "title": "AufenthG § 20a Chancenkarte; Verordnungsermächtigung",
+        "source_name": "AufenthG",
+        "language": "de",
+        "path": "data/raw/laws/aufenthg_2004-20a-c13da83231620ad1.xml",
+        "sha256": "c13da83231620ad1554171512c07f405e53b3df72b4a6122ab28dfc079c1ceea",
+        "original_url": "https://www.gesetze-im-internet.de/aufenthg_2004/xml.zip",
+        "final_url": "https://www.gesetze-im-internet.de/aufenthg_2004/xml.zip",
+        "retrieved_at": "2026-12-17T11:52:08.553059+00:00",
+        "xml_doknr": "BJNR195010004BJNE022801311",
+        "full_xml_path": "data/raw/laws/archives/aufenthg_2004-10c7246cd575d364.xml",
+        "full_xml_sha256": "10c7246cd575d364e1eea85556a7f468f5a28b2408ca5b7a7007c223182fdb90",
+        "archive_path": "data/raw/laws/archives/aufenthg_2004-b35c0a5c7cca92a5.zip",
+        "archive_sha256": "b35c0a5c7cca92a57c745e103fdacb226c9506ef4850e9cabc017f60a6cff83e",
+        "amendment_information": [
+          "NeufNeugefasst durch Bek. v. 25.2.2008 I 162;",
+          "Standzuletzt geändert durch Art. 5 G v. 22.10.2026 I Nr. 318",
+          "SonstMittelbare Änderung durch Art. 4 G v. 20.12.2023 I Nr. 390 betreffend § 104 Abs. 17 ist nicht mehr ausführbar"
+        ],
+        "amendment_date": "2026-10-22",
+        "amendment_date_scope": "act-level, not individual norm validity",
+        "execution_date": "2004-07-30",
+        "publication_date": null,
+        "xml_builddate": "20261027220042"
+      }
+    },
+    {
+      "_id": "aufenthg-20a-abs2",
+      "source": "AufenthG",
+      "section": "§20a Abs. 2",
+      "lang": "de",
+      "text": "(2) Die Chancenkarte berechtigt nur dazu,\n1. eine Beschäftigung von durchschnittlich insgesamt höchstens 20 Stunden je Woche auszuüben und\n2. eine Probebeschäftigung für jeweils höchstens zwei Wochen auszuüben, die jeweils\na) qualifiziert sein muss,\nb) auf eine Ausbildung abzielen muss oder\nc) geeignet sein muss, im Rahmen einer Maßnahme zur Anerkennung ausländischer Berufsqualifikationen nach § 16d aufgenommen zu werden.",
+      "text_en": null,
+      "url": "https://www.gesetze-im-internet.de/aufenthg_2004/__20a.html",
+      "valid_from": null,
+      "section_number": "20a",
+      "paragraph_number": "2",
+      "section_title": "Chancenkarte; Verordnungsermächtigung",
+      "chunk_kind": "paragraph",
+      "legal_hierarchy": [
+        "020 Kapitel 2 Einreise und Aufenthalt im Bundesgebiet",
+        "020040 Abschnitt 4 Aufenthalt zum Zweck der Erwerbstätigkeit"
+      ],
+      "retrieved_at": "2026-12-17T11:52:08.553059+00:00",
+      "source_notes": null,
+      "tables": [],
+      "text_sha256": "bfac5dcb11cbb904ac54b4fd6736bc438ef57a436fb3e813db9b20e0556aa2f1",
+      "size": {
+        "characters": 425,
+        "utf8_bytes": 435,
+        "estimated_tokens": 109
+      },
+      "review_flags": [],
+      "provenance": {
+        "id": "aufenthg_2004-20a",
+        "title": "AufenthG § 20a Chancenkarte; Verordnungsermächtigung",
+        "source_name": "AufenthG",
+        "language": "de",
+        "path": "data/raw/laws/aufenthg_2004-20a-c13da83231620ad1.xml",
+        "sha256": "c13da83231620ad1554171512c07f405e53b3df72b4a6122ab28dfc079c1ceea",
+        "original_url": "https://www.gesetze-im-internet.de/aufenthg_2004/xml.zip",
+        "final_url": "https://www.gesetze-im-internet.de/aufenthg_2004/xml.zip",
+        "retrieved_at": "2026-12-17T11:52:08.553059+00:00",
+        "xml_doknr": "BJNR195010004BJNE022801311",
+        "full_xml_path": "data/raw/laws/archives/aufenthg_2004-10c7246cd575d364.xml",
+        "full_xml_sha256": "10c7246cd575d364e1eea85556a7f468f5a28b2408ca5b7a7007c223182fdb90",
+        "archive_path": "data/raw/laws/archives/aufenthg_2004-b35c0a5c7cca92a5.zip",
+        "archive_sha256": "b35c0a5c7cca92a57c745e103fdacb226c9506ef4850e9cabc017f60a6cff83e",
+        "amendment_information": [
+          "NeufNeugefasst durch Bek. v. 25.2.2008 I 162;",
+          "Standzuletzt geändert durch Art. 5 G v. 22.10.2026 I Nr. 318",
+          "SonstMittelbare Änderung durch Art. 4 G v. 20.12.2023 I Nr. 390 betreffend § 104 Abs. 17 ist nicht mehr ausführbar"
+        ],
+        "amendment_date": "2026-10-22",
+        "amendment_date_scope": "act-level, not individual norm validity",
+        "execution_date": "2004-07-30",
+        "publication_date": null,
+        "xml_builddate": "20261027220042"
+      }
+    },
+    {
+      "_id": "aufenthg-anlage",
+      "source": "AufenthG",
+      "section": "Anlage",
+      "lang": "de",
+      "text": "(Fundstelle: BGBl. 2023 I Nr. 217, S. 20)\nTabelle\nMerkmal nach § 20b Absatz 1 Nummer Punkte bei Erfüllung des Merkmals\n1 4\n2 3\n3 2\n4 1\n5 1\n6 3\n7 2\n8 1\n9 2\n10 1\n11 1\n12 1\nDie Mindestpunktzahl beträgt sechs Punkte.",
+      "text_en": null,
+      "url": "https://www.gesetze-im-internet.de/aufenthg_2004/anlage.html",
+      "valid_from": null,
+      "section_number": null,
+      "paragraph_number": null,
+      "section_title": "(zu § 20a Absatz 3 Nummer 2, § 20b)",
+      "chunk_kind": "annex_table",
+      "legal_hierarchy": [
+        "100 Kapitel 10 Verordnungsermächtigungen; Übergangs- und Schlussvorschriften"
+      ],
+      "retrieved_at": "2026-12-17T11:52:08.553059+00:00",
+      "source_notes": null,
+      "tables": [
+        {
+          "headers": [
+            [
+              "Merkmal nach § 20b Absatz 1 Nummer",
+              "Punkte bei Erfüllung des Merkmals"
+            ]
+          ],
+          "rows": [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              "2"
+            ],
+            [
+              "4",
+              "1"
+            ],
+            [
+              "5",
+              "1"
+            ],
+            [
+              "6",
+              "3"
+            ],
+            [
+              "7",
+              "2"
+            ],
+            [
+              "8",
+              "1"
+            ],
+            [
+              "9",
+              "2"
+            ],
+            [
+              "10",
+              "1"
+            ],
+            [
+              "11",
+              "1"
+            ],
+            [
+              "12",
+              "1"
+            ],
+            [
+              "Die Mindestpunktzahl beträgt sechs Punkte."
+            ]
+          ],
+          "spans": [
+            {
+              "row_index": 12,
+              "cell_index": 0,
+              "nameend": "col2",
+              "namest": "col1"
+            }
+          ]
+        }
+      ],
+      "text_sha256": "a24a6c8a20396e365c37b516219bc9c53fa2b5d3d057d9d4747e4dde51f4c37f",
+      "size": {
+        "characters": 212,
+        "utf8_bytes": 215,
+        "estimated_tokens": 54
+      },
+      "review_flags": [],
+      "provenance": {
+        "id": "aufenthg_2004-anlage",
+        "title": "AufenthG Anlage (zu § 20a Absatz 3 Nummer 2, § 20b)",
+        "source_name": "AufenthG",
+        "language": "de",
+        "path": "data/raw/laws/aufenthg_2004-anlage-b2064d976964f28a.xml",
+        "sha256": "b2064d976964f28ae6447df8082516d34140ac824b9dcb8da0f1ee7a76a4aa88",
+        "original_url": "https://www.gesetze-im-internet.de/aufenthg_2004/xml.zip",
+        "final_url": "https://www.gesetze-im-internet.de/aufenthg_2004/xml.zip",
+        "retrieved_at": "2026-12-17T11:52:08.553059+00:00",
+        "xml_doknr": "BJNR195010004BJNE023000311",
+        "full_xml_path": "data/raw/laws/archives/aufenthg_2004-10c7246cd575d364.xml",
+        "full_xml_sha256": "10c7246cd575d364e1eea85556a7f468f5a28b2408ca5b7a7007c223182fdb90",
+        "archive_path": "data/raw/laws/archives/aufenthg_2004-b35c0a5c7cca92a5.zip",
+        "archive_sha256": "b35c0a5c7cca92a57c745e103fdacb226c9506ef4850e9cabc017f60a6cff83e",
+        "amendment_information": [
+          "NeufNeugefasst durch Bek. v. 25.2.2008 I 162;",
+          "Standzuletzt geändert durch Art. 5 G v. 22.10.2026 I Nr. 318",
+          "SonstMittelbare Änderung durch Art. 4 G v. 20.12.2023 I Nr. 390 betreffend § 104 Abs. 17 ist nicht mehr ausführbar"
+        ],
+        "amendment_date": "2026-10-22",
+        "amendment_date_scope": "act-level, not individual norm validity",
+        "execution_date": "2004-07-30",
+        "publication_date": null,
+        "xml_builddate": "20261027220042"
+      }
+    }
+  ],
+  "ready_for_phase3_review": true
+}
