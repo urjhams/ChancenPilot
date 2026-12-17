@@ -1,0 +1,46 @@
+# Local configuration and secrets
+# The shared root excludes data/raw directories and JSONL files for Anabin.
+# Re-include only this workstream's curated public legal data.
+!/data/
+!/data/raw/
+!/data/processed/legal_chunks.jsonl
+
+.env*
+*.pem
+*.key
+credentials*.json
+secrets*.json
+
+# Python and tool caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+
+# Temporary outputs, historical manifests, and transport archives
+/data/**/*.tmp
+/refresh/
+/data/manifests/*-20*.json
+/data/raw/laws/archives/
+
+# Commit only the 13 accepted source extracts; retain older local versions.
+/data/raw/laws/*.xml
+!/data/raw/laws/aufenthg_2004-16d-d191a155c3215cc5.xml
+!/data/raw/laws/aufenthg_2004-18-f4e65aa0f3d48151.xml
+!/data/raw/laws/aufenthg_2004-18a-7d060c43efcc6642.xml
+!/data/raw/laws/aufenthg_2004-18b-2cd0c0582c8e17f3.xml
+!/data/raw/laws/aufenthg_2004-20a-c13da83231620ad1.xml
+!/data/raw/laws/aufenthg_2004-20b-4ae0062f3ab4890d.xml
+!/data/raw/laws/aufenthg_2004-81a-e29ec6eb7dec2b14.xml
+!/data/raw/laws/aufenthg_2004-18g-ea0b61461943609c.xml
+!/data/raw/laws/aufenthg_2004-2-5c481270acef0671.xml
+!/data/raw/laws/aufenthg_2004-anlage-b2064d976964f28a.xml
+!/data/raw/laws/beschv_2013-2a-6def2dc45d94889b.xml
+!/data/raw/laws/beschv_2013-8-b29d08353ea03f21.xml
+!/data/raw/laws/beschv_2013-36-14476361ab6ea73b.xml

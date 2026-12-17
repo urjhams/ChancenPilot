@@ -1,0 +1,4 @@
+# Preserve raw hashes and deterministic generated artifacts across Git checkouts.
+* text eol=lf
+data/raw/** -text -whitespace
+data/access/** -text -whitespace

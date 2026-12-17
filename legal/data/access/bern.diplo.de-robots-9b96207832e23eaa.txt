@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /WEB-INF/
+Disallow: /blueprint/WEB-INF/
+Disallow: /static/appdata/
+
+Sitemap: https://bern.diplo.de/service-sitemap-ch-de-sitemap_index.xml
+Sitemap: https://bern.diplo.de/service-sitemap-ch-fr-sitemap_index.xml
