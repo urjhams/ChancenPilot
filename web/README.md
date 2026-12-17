@@ -1,0 +1,45 @@
+# ChancenPilot web UI
+
+Demo chat for the Opportunity Card check. It runs on a local mock until a backend URL is set.
+
+## Run
+
+```
+npm --prefix web install
+npm --prefix web run dev      # http://localhost:3000
+```
+
+For the demo, use a production build. The build downloads the fonts from Google, so run it while online. After that the mock works without internet.
+
+```
+npm --prefix web run build && npm --prefix web start
+```
+
+Checks: `npm --prefix web run lint`, `npm --prefix web run build`, `npm --prefix web test`.
+
+## Environment
+
+| Setting | Effect |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` not set | Uses the mock in `app/api/mock` |
+| `NEXT_PUBLIC_API_URL=http://localhost:8000` | Uses the real backend |
+| `?mock=1` in the page URL | Forces the mock, the offline fallback for the demo |
+
+Put the variable in `web/.env.local`, which git ignores. Next.js reads it at build time, so rebuild after a change. It is visible in the browser: never put a key or a database URL in a `NEXT_PUBLIC_` variable.
+
+The backend must:
+
+- serve `POST /chat` and `POST /chat/action` as `text/event-stream` and end each stream with `done`
+- allow the web origin through CORS, including the `Content-Type` header
+- after a pick, send the `CandidatePicker` again with the same `id` and `selected_id` set, which collapses it
+
+The exact event and card types are in `lib/types.ts`.
+
+## Fixtures
+
+`fixtures/*.jsonl` hold fictional sample data, one event per line. `on` says which request replays the line.
+
+- `demo.jsonl`: the first message of a session, then the university pick
+- `followup.jsonl`: every later message
+
+Reload the page to start a new session.
