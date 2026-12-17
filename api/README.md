@@ -9,7 +9,7 @@ python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt
 .venv/bin/uvicorn main:app --app-dir api --port 8000
 ```
 
-Then set `NEXT_PUBLIC_API_URL=http://localhost:8000` in `web/.env.local` and start the web UI.
+Then set `NEXT_PUBLIC_API_URL=/backend` in `web/.env.local` and start the web UI.
 
 Tests: `.venv/bin/python -m unittest discover api`
 
